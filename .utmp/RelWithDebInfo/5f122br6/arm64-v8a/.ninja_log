@@ -1,10 +1,19 @@
 # ninja log v5
 24	746	8181867595080128	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	e6cc8e932f4aa1a9
 19	752	8181867595121063	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	ff0d71e31c195c69
-6	754	8181867595195272	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d512ef7c6604f298
-30	763	8181867595280664	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	180ffab6da693452
-0	793	8181867595591198	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	a36ec895add04cce
 37	895	8181867596580447	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	5a105244472eedf0
+6	754	8181867595195272	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d512ef7c6604f298
+0	793	8181867595591198	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	a36ec895add04cce
+30	763	8181867595280664	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	180ffab6da693452
 15	905	8181867596719823	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	9ef2e9e5c6227966
 10	966	8181867597302505	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	f298d2ade4e64ed5
 966	1071	8181867598371876	C:/Users/PC/Catalyst_Unity/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/5f122br6/obj/arm64-v8a/libgame.so	74055228e66d78a9
+70	1119	8200842888782576	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	e6cc8e932f4aa1a9
+24	1122	8200842888797653	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	ff0d71e31c195c69
+12	1142	8200842889013924	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d512ef7c6604f298
+63	1148	8200842889081764	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	180ffab6da693452
+18	1202	8200842889613481	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	a36ec895add04cce
+78	1322	8200842890787972	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	5a105244472eedf0
+30	1377	8200842891351938	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	9ef2e9e5c6227966
+6	1472	8200842892256833	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	f298d2ade4e64ed5
+1472	1653	8200842894127952	C:/Users/PC/Catalyst_Unity/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/5f122br6/obj/arm64-v8a/libgame.so	74055228e66d78a9

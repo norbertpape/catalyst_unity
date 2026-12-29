@@ -8,9 +8,15 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SceneCube.unity
     guid: c3d31a141b1421b4590d161217590446
+  - enabled: 0
+    path: Assets/Scenes/DeepSeek.unity
+    guid: 9018c6c9d0e063a4697885bc71d1742d
+  - enabled: 1
+    path: Assets/Scenes/Grass.unity
+    guid: 90975ddd6b8e997429c64cb19d186716
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 1a01b02fccd752e4082b2430493b2d8e, type: 2}

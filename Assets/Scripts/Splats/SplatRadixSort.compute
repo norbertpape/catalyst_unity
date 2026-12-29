@@ -1,0 +1,129 @@
+#pragma kernel InitIndices
+#pragma kernel CalculateDepthKeys
+#pragma kernel BuildHistogram
+#pragma kernel ScanHistograms
+#pragma kernel Scatter
+
+#define THREADS 64
+#define RADIX 256
+
+StructuredBuffer<float3> _Positions;
+RWStructuredBuffer<uint> _Keys;
+RWStructuredBuffer<uint> _IndicesOut;
+StructuredBuffer<uint> _IndicesIn;
+RWStructuredBuffer<uint> _GroupHistograms;
+RWStructuredBuffer<uint> _GroupOffsets;
+
+groupshared uint histogram[RADIX];
+groupshared uint totals[RADIX];
+groupshared uint laneDigits[THREADS];
+
+uint _ElementCount;
+uint _GroupCount;
+uint _Shift;
+float _ScaleFactor;
+float4x4 _LocalToWorld;
+float4x4 _WorldToView;
+
+[numthreads(THREADS, 1, 1)]
+void InitIndices(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x < _ElementCount)
+        _IndicesOut[id.x] = id.x;
+}
+
+[numthreads(THREADS, 1, 1)]
+void CalculateDepthKeys(uint3 id : SV_DispatchThreadID)
+{
+    uint i = id.x;
+    if (i >= _ElementCount) return;
+
+    float3 p = _Positions[i] * _ScaleFactor;
+    float4 world = mul(_LocalToWorld, float4(p, 1.0));
+    float4 view = mul(_WorldToView, world);
+    float depth = max(-view.z, 0.0);
+
+    // Positive IEEE-754 float bit patterns are monotonically ordered.
+    // Invert the bits so ascending radix order becomes far-to-near.
+    _Keys[i] = ~asuint(depth);
+}
+
+[numthreads(THREADS, 1, 1)]
+void BuildHistogram(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID)
+{
+    uint lane = groupThreadID.x;
+    for (uint d0 = lane; d0 < RADIX; d0 += THREADS)
+        histogram[d0] = 0;
+    GroupMemoryBarrierWithGroupSync();
+
+    uint i = groupID.x * THREADS + lane;
+    if (i < _ElementCount)
+    {
+        uint splatIndex = _IndicesIn[i];
+        uint digit = (_Keys[splatIndex] >> _Shift) & 255;
+        InterlockedAdd(histogram[digit], 1);
+    }
+
+    GroupMemoryBarrierWithGroupSync();
+    for (uint d1 = lane; d1 < RADIX; d1 += THREADS)
+        _GroupHistograms[groupID.x * RADIX + d1] = histogram[d1];
+}
+
+[numthreads(RADIX, 1, 1)]
+void ScanHistograms(uint3 groupThreadID : SV_GroupThreadID)
+{
+    uint digit = groupThreadID.x;
+    uint total = 0;
+
+    // Each lane owns one radix digit and sums that digit across all blocks.
+    for (uint g0 = 0; g0 < _GroupCount; ++g0)
+        total += _GroupHistograms[g0 * RADIX + digit];
+
+    totals[digit] = total;
+    GroupMemoryBarrierWithGroupSync();
+
+    // Inclusive scan over the 256 digit totals.
+    for (uint offset = 1; offset < RADIX; offset <<= 1)
+    {
+        uint add = (digit >= offset) ? totals[digit - offset] : 0;
+        GroupMemoryBarrierWithGroupSync();
+        totals[digit] += add;
+        GroupMemoryBarrierWithGroupSync();
+    }
+
+    uint running = totals[digit] - total;
+    for (uint g1 = 0; g1 < _GroupCount; ++g1)
+    {
+        uint slot = g1 * RADIX + digit;
+        _GroupOffsets[slot] = running;
+        running += _GroupHistograms[slot];
+    }
+}
+
+[numthreads(THREADS, 1, 1)]
+void Scatter(uint3 groupID : SV_GroupID, uint3 groupThreadID : SV_GroupThreadID)
+{
+    //groupshared uint laneDigits[THREADS];
+    uint lane = groupThreadID.x;
+    uint globalIndex = groupID.x * THREADS + lane;
+    uint splatIndex = 0;
+    uint digit = 0;
+
+    if (globalIndex < _ElementCount)
+    {
+        splatIndex = _IndicesIn[globalIndex];
+        digit = (_Keys[splatIndex] >> _Shift) & 255;
+    }
+    laneDigits[lane] = digit;
+    GroupMemoryBarrierWithGroupSync();
+
+    if (globalIndex >= _ElementCount) return;
+
+    // Stable rank inside this 64-element block.
+    uint localRank = 0;
+    for (uint j = 0; j < lane; ++j)
+        localRank += (laneDigits[j] == digit) ? 1 : 0;
+
+    uint blockOffset = _GroupOffsets[groupID.x * RADIX + digit];
+    _IndicesOut[blockOffset + localRank] = splatIndex;
+}
